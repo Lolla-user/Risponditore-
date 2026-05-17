@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lolla Recensioni">
+<meta name="theme-color" content="#0089b6">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="logo.png">
+<title>Lolla Gelato — Risponditore Recensioni</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--blue:#0089b6;--blue-dark:#006d92;--blue-deep:#004f6b;--blue-pale:#e8f6fb;--blue-border:#aad9eb;--white:#ffffff;--bg:#f2fafd;--text:#0c2733;--text-mid:#1a5570;--text-muted:#5a8fa3;--success:#1a7a4a;--danger:#b83232;--radius:14px;--radius-sm:9px}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.header{background:var(--blue);padding:13px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,137,182,.2)}
+.header-logo{width:46px;height:46px;border-radius:50%;background:#fff;padding:3px;flex-shrink:0;object-fit:contain}
+.header-titles h1{font-family:'Lora',serif;font-size:17px;font-weight:500;color:#fff;letter-spacing:.01em;line-height:1.2}
+.header-titles p{font-size:11px;color:rgba(255,255,255,.6);margin-top:3px;font-weight:300}
+.header-settings{margin-left:auto;background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:50%;width:36px;height:36px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.offline-banner{display:none;background:#b85c00;color:#fff;text-align:center;font-size:12px;padding:7px 16px}
+.offline-banner.visible{display:block}
+
+/* API KEY SCREEN */
+.apikey-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;gap:20px;text-align:center}
+.apikey-screen .icon{font-size:48px}
+.apikey-screen h2{font-family:'Lora',serif;font-size:20px;font-weight:500;color:var(--blue-deep)}
+.apikey-screen p{font-size:14px;color:var(--text-muted);line-height:1.6;max-width:320px}
+.apikey-screen a{color:var(--blue);text-decoration:none;font-weight:500}
+.apikey-input-wrap{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.apikey-input{width:100%;padding:13px 14px;border:1.5px solid var(--blue-border);border-radius:var(--radius-sm);background:var(--white);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;-webkit-appearance:none;appearance:none}
+.apikey-input:focus{border-color:var(--blue)}
+.apikey-save-btn{width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none}
+.apikey-hint{font-size:11px;color:var(--text-muted);line-height:1.5}
+.apikey-error{font-size:12px;color:var(--danger);display:none}
+.apikey-error.visible{display:block}
+
+/* MAIN CONTENT */
+.content{flex:1;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px;display:none}
+.content.visible{display:flex}
+.card{background:var(--white);border-radius:var(--radius);padding:15px;border:1px solid var(--blue-border)}
+.field-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:10px}
+.sede-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sede-btn{padding:12px 8px;border:1.5px solid var(--blue-border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text-mid);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all .18s;text-align:center}
+.sede-btn.active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500}
+.stars-row{display:flex;gap:6px}
+.star-btn{flex:1;border:1.5px solid var(--blue-border);border-radius:var(--radius-sm);background:var(--bg);font-size:20px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;min-height:50px}
+.star-btn.active{background:#fff8e1;border-color:#f0a500;transform:scale(1.06)}
+.text-input,.textarea{width:100%;padding:12px 14px;border:1.5px solid var(--blue-border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .18s,background .18s;-webkit-appearance:none;appearance:none}
+.text-input:focus,.textarea:focus{border-color:var(--blue);background:var(--white)}
+.textarea{min-height:120px;resize:none;line-height:1.55}
+.input-hint{font-size:11px;color:var(--text-muted);margin-top:7px;line-height:1.45}
+.gen-btn{width:100%;padding:16px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;cursor:pointer;transition:opacity .18s,transform .12s;-webkit-appearance:none;appearance:none}
+.gen-btn:active{transform:scale(.98);opacity:.88}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.loading{display:none;align-items:center;gap:9px;padding:4px 0}
+.loading.visible{display:flex}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:bounce 1.2s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{opacity:.2;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
+.loading-text{font-size:13px;color:var(--text-muted)}
+.result-card{background:var(--blue-pale);border:1.5px solid var(--blue-border);border-radius:var(--radius);padding:16px;display:none}
+.result-card.visible{display:block}
+.result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.result-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--blue-deep)}
+.copy-btn{display:flex;align-items:center;gap:5px;padding:7px 14px;background:var(--blue);color:#fff;border:none;border-radius:20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
+.copy-btn.copied{background:var(--success)}
+.result-text{font-family:'Lora',serif;font-size:15px;line-height:1.82;color:var(--text);white-space:pre-wrap}
+.result-meta{margin-top:10px;font-size:11px;color:var(--text-muted);text-align:right}
+.footer{text-align:center;padding:0 16px 28px;font-size:11px;color:var(--text-muted);line-height:1.7}
+.footer strong{color:var(--blue);font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <img class="header-logo" src="logo.png" alt="Lolla Gelato">
+    <div class="header-titles">
+      <h1>Lolla Gelato</h1>
+      <p>Risponditore recensioni Google</p>
+    </div>
+    <button class="header-settings" id="settings-btn" onclick="showApiScreen()" title="Impostazioni">⚙️</button>
+  </div>
+
+  <div class="offline-banner" id="offline-banner">
+    ⚡ Sei offline — connettiti per generare risposte
+  </div>
+
+  <!-- SCHERMATA INSERIMENTO API KEY -->
+  <div class="apikey-screen" id="apikey-screen">
+    <div class="icon">🔑</div>
+    <h2>Configura la tua chiave API</h2>
+    <p>Vai su <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>, crea una chiave API gratuita e incollala qui sotto.<br><br>La chiave viene salvata solo sul tuo dispositivo e non viene mai condivisa.</p>
+    <div class="apikey-input-wrap">
+      <input class="apikey-input" type="password" id="apikey-input"
+        placeholder="Incolla qui la chiave API..."
+        autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="apikey-error" id="apikey-error">Chiave non valida. Controlla e riprova.</div>
+      <button class="apikey-save-btn" onclick="saveApiKey()">Salva e continua</button>
+      <p class="apikey-hint">🔒 La chiave resta sul tuo telefono — non finisce mai su GitHub o altrove.</p>
+    </div>
+  </div>
+
+  <!-- SCHERMATA PRINCIPALE -->
+  <div class="content" id="main-content">
+
+    <div class="card">
+      <div class="field-label">Sede</div>
+      <div class="sede-toggle">
+        <button class="sede-btn active" id="btn-viterbo" onclick="setSede('viterbo')">📍 Viterbo</button>
+        <button class="sede-btn" id="btn-bolsena" onclick="setSede('bolsena')">📍 Bolsena</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Stelle della recensione</div>
+      <div class="stars-row">
+        <button class="star-btn" onclick="setStars(1)" id="s1">⭐</button>
+        <button class="star-btn" onclick="setStars(2)" id="s2">⭐</button>
+        <button class="star-btn" onclick="setStars(3)" id="s3">⭐</button>
+        <button class="star-btn" onclick="setStars(4)" id="s4">⭐</button>
+        <button class="star-btn active" onclick="setStars(5)" id="s5">⭐</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Nome del recensore</div>
+      <input class="text-input" type="text" id="reviewer-name" placeholder="es. Mario Rossi"
+        autocomplete="off" autocorrect="off" spellcheck="false">
+      <p class="input-hint">Opzionale — se lasci vuoto lo ricaviamo dalla recensione.</p>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Testo della recensione</div>
+      <textarea class="textarea" id="review-input" placeholder="Incolla qui la recensione..."></textarea>
+      <p class="input-hint">Funziona anche con recensioni in altre lingue — la risposta sarà sempre in italiano.</p>
+    </div>
+
+    <button class="gen-btn" id="gen-btn" onclick="generateReply()">Genera risposta</button>
+
+    <div class="loading" id="loading">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <span class="loading-text">Sto scrivendo la risposta…</span>
+    </div>
+
+    <div class="result-card" id="result-card">
+      <div class="result-header">
+        <span class="result-label">Risposta pronta</span>
+        <button class="copy-btn" id="copy-btn" onclick="copyReply()">Copia</button>
+      </div>
+      <div class="result-text" id="result-text"></div>
+      <div class="result-meta" id="result-meta"></div>
+    </div>
+
+  </div>
+
+  <div class="footer" id="main-footer" style="display:none">
+    <strong>Lolla Gelato</strong> · Viterbo &amp; Bolsena<br>
+    Risposte ottimizzate SEO/GEO · Tono artigianale
+  </div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "Lolla Gelato — Risponditore",
+  "short_name": "Lolla",
+  "description": "Risponditore recensioni Google per Lolla Gelato",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2fafd",
+  "theme_color": "#0089b6",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
